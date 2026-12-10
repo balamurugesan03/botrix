@@ -18,10 +18,10 @@ export default function LevelSettingsPage() {
     setSettings({ ...settings, levelIncomePercentages });
   };
 
-  const updateLevelCap = (index, value) => {
-    const levelIncomeCaps = [...settings.levelIncomeCaps];
-    levelIncomeCaps[index] = value;
-    setSettings({ ...settings, levelIncomeCaps });
+  const updateLevelUnlock = (index, value) => {
+    const levelUnlockDirects = [...settings.levelUnlockDirects];
+    levelUnlockDirects[index] = value;
+    setSettings({ ...settings, levelUnlockDirects });
   };
 
   const handleSave = async () => {
@@ -29,8 +29,9 @@ export default function LevelSettingsPage() {
       await updateSettings({
         referralBonusPercentage: settings.referralBonusPercentage,
         levelIncomePercentages: settings.levelIncomePercentages,
-        levelIncomeCaps: settings.levelIncomeCaps,
-        levelIncomeQualificationBusiness: settings.levelIncomeQualificationBusiness,
+        levelUnlockDirects: settings.levelUnlockDirects,
+        levelUnlockMinDirectInvestment: settings.levelUnlockMinDirectInvestment,
+        levelIncomeDays: settings.levelIncomeDays,
         investmentCapMultiplier: settings.investmentCapMultiplier,
         roiStartDelayHours: settings.roiStartDelayHours,
         companyWalletAddress: settings.companyWalletAddress,
@@ -85,7 +86,8 @@ export default function LevelSettingsPage() {
           Level Income Percentages (of downline ROI)
         </Title>
         <Text size="sm" c="dimmed" mb="xs">
-          Each level&apos;s flat daily share of the downline&apos;s ROI (level 1 = direct sponsor).
+          Each level&apos;s flat daily share of the downline&apos;s ROI (level 1 = direct sponsor). Example: a
+          $1000 investment earning $5/day pays Level 1 50% = $2.50/day.
         </Text>
         <SimpleGrid cols={{ base: 2, xs: 3, sm: 5 }}>
           {settings.levelIncomePercentages.map((pct, i) => (
@@ -103,24 +105,22 @@ export default function LevelSettingsPage() {
 
       <Card withBorder radius="md" p="md">
         <Title order={4} mb="sm">
-          Level Income Caps (% of investment)
+          Level Unlock (qualified direct referrals required)
         </Title>
         <Text size="sm" c="dimmed" mb="xs">
-          Maximum a level&apos;s leader can earn from one downline&apos;s investment, as a % of that
-          investment&apos;s amount. Once a leader hits their level&apos;s cap, only that level stops -
-          other levels and the investor&apos;s own ROI keep running independently. Set these
-          proportional to the percentages above (default ratio 0.3x) so every level reaches its
-          own cap in about the same number of days despite earning different daily amounts.
+          How many direct referrals an upline needs - each with at least the minimum investment below -
+          before that level starts paying them. Default 2-step plan: 5 directs open Levels 1-5, 10 directs
+          open Levels 6-10. Checked on every daily payout; a level pays from the day it opens (no back-pay).
         </Text>
         <SimpleGrid cols={{ base: 2, xs: 3, sm: 5 }}>
-          {settings.levelIncomeCaps.map((pct, i) => (
+          {settings.levelUnlockDirects.map((count, i) => (
             <NumberInput
               key={i}
               label={`Level ${i + 1}`}
-              value={pct}
-              onChange={(v) => updateLevelCap(i, v)}
+              value={count}
+              onChange={(v) => updateLevelUnlock(i, v)}
               min={0}
-              max={100}
+              suffix=" directs"
             />
           ))}
         </SimpleGrid>
@@ -128,20 +128,24 @@ export default function LevelSettingsPage() {
 
       <Card withBorder radius="md" p="md">
         <Title order={4} mb="sm">
-          Level Income Qualification
+          Level Income Qualification &amp; Duration
         </Title>
-        <Text size="sm" c="dimmed" mb="xs">
-          An upline only receives level income once their own direct referrals&apos; combined
-          investment volume reaches this amount. Checked independently for each upline on every
-          payout - an upline below this threshold earns nothing from that tier until they cross it.
-        </Text>
-        <NumberInput
-          label="Minimum Direct Business ($)"
-          value={settings.levelIncomeQualificationBusiness}
-          onChange={(v) => setSettings({ ...settings, levelIncomeQualificationBusiness: v })}
-          min={0}
-          w={260}
-        />
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+          <NumberInput
+            label="Minimum investment per qualified direct ($)"
+            description="A direct referral only counts toward unlocking levels once they have invested at least this much."
+            value={settings.levelUnlockMinDirectInvestment}
+            onChange={(v) => setSettings({ ...settings, levelUnlockMinDirectInvestment: v })}
+            min={0}
+          />
+          <NumberInput
+            label="Level income duration (days)"
+            description="Level income on each investment runs for its first N daily ROI payouts, then stops."
+            value={settings.levelIncomeDays}
+            onChange={(v) => setSettings({ ...settings, levelIncomeDays: v })}
+            min={1}
+          />
+        </SimpleGrid>
       </Card>
 
       <Card withBorder radius="md" p="md">

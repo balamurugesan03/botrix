@@ -12,6 +12,9 @@ const investmentSchema = new Schema(
     activatedAt: { type: Date, required: true },
     roiStartAt: { type: Date, required: true }, // activatedAt + 24h
     lastRoiCreditedAt: { type: Date, default: null },
+    // Number of daily ROI payouts credited so far - level income stops once this passes
+    // Setting.levelIncomeDays (see incomeService.distributeLevelIncome).
+    roiDaysCredited: { type: Number, default: 0 },
     status: { type: String, enum: ['active', 'closed'], default: 'active' },
     closedAt: { type: Date, default: null },
   },

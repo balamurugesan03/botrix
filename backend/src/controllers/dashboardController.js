@@ -10,6 +10,7 @@ const Transaction = require('../models/Transaction');
 const catchAsync = require('../utils/catchAsync');
 const { getOrCreateWallet } = require('../services/walletService');
 const { todayKey } = require('../services/roiService');
+const { getLevelPlanStatus } = require('../services/incomeService');
 
 // The % actually applied on the user's most recently credited ROI payout, not today's
 // admin-configured rate (which may not match what was credited if it wasn't set yet when the
@@ -129,7 +130,12 @@ const team = catchAsync(async (req, res) => {
     })
   );
 
-  const levelCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  const levelPlan = await getLevelPlanStatus(userId);
+
+  const levelCounts = {};
+  levelPlan.levels.forEach((l) => {
+    levelCounts[l.level] = 0;
+  });
   members.forEach((m) => {
     if (levelCounts[m.level] !== undefined) levelCounts[m.level] += 1;
   });
@@ -140,6 +146,7 @@ const team = catchAsync(async (req, res) => {
     success: true,
     totalTeamMembers: members.length,
     levelCounts,
+    levelPlan,
     members,
   });
 });

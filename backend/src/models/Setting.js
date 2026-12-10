@@ -6,22 +6,21 @@ const settingSchema = new Schema(
   {
     key: { type: String, required: true, unique: true, default: 'global' },
     referralBonusPercentage: { type: Number, default: 5 },
-    // Level 1..5 daily payout, each a flat % of the downline's ROI (not cascaded from the
+    // Level 1..10 daily payout, each a flat % of the downline's ROI (not cascaded from the
     // level above) - see incomeService.js.
-    levelIncomePercentages: { type: [Number], default: [50, 40, 30, 20, 10] },
-    // Level 1..5 cap, each a % of the investment's amount. Chosen so the cap/payout ratio is
-    // constant across levels (0.3 at the defaults), so every level reaches its own cap in the
-    // same number of days despite earning different daily amounts.
-    levelIncomeCaps: { type: [Number], default: [15, 12, 9, 6, 3] },
+    levelIncomePercentages: { type: [Number], default: [50, 10, 9, 8, 7, 6, 5, 4, 3, 2] },
+    // Level 1..10 unlock rule: how many qualified direct referrals (each with at least
+    // levelUnlockMinDirectInvestment invested) an upline needs before that level opens.
+    // Default is the 2-step plan: 5 directs open Levels 1-5, 10 directs open Levels 6-10.
+    levelUnlockDirects: { type: [Number], default: [5, 5, 5, 5, 5, 10, 10, 10, 10, 10] },
+    levelUnlockMinDirectInvestment: { type: Number, default: 20 },
+    // Level income on any one investment runs for its first N daily ROI payouts, then stops
+    // for every level (the investor's own ROI is unaffected).
+    levelIncomeDays: { type: Number, default: 100 },
     investmentCapMultiplier: { type: Number, default: 2 },
     roiStartDelayHours: { type: Number, default: 24 },
     monthlyIncentiveMinBusiness: { type: Number, default: 1000 },
     monthlyIncentivePercentage: { type: Number, default: 2 },
-    // Level 1 (direct sponsor) always earns level income on the full ROI. For Level 2+, this
-    // is netted against the upline's entire downline business (any depth): only the portion of
-    // team business above this threshold earns that level's income - see
-    // incomeService.distributeLevelIncome.
-    levelIncomeQualificationBusiness: { type: Number, default: 2000 },
     companyWalletAddress: { type: String, default: '' },
     // 24h "HH:mm" in IST (see utils/payoutCutoff.js). Withdrawals requested after this time
     // each day are queued for the next day's payout cycle instead of today's, and it's also

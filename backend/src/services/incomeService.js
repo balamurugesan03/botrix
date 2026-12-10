@@ -38,88 +38,82 @@ async function payReferralBonus(investment) {
   );
 }
 
-// Total level income a given leader has already earned from one specific downline
-// investment, across all previous days - used to enforce the per-leader cap below.
-async function getLeaderLevelIncomeSoFar(leaderId, investmentId) {
-  const result = await LevelIncome.aggregate([
-    { $match: { user: leaderId, investment: investmentId } },
-    { $group: { _id: null, total: { $sum: '$amount' } } },
-  ]);
-  return result[0]?.total || 0;
-}
-
 // Below this, a level's share is economically meaningless (fractions of a cent).
 const MIN_PAYABLE_AMOUNT = 0.01;
 
-// Total investment volume across a user's ENTIRE downline (any depth, via uplineChain),
-// excluding one specific investment - used below to work out how much of that investment's
-// amount still counts once the Level 2+ qualification threshold is netted out.
-async function getDownlineBusinessExcluding(uplineId, excludeInvestmentId) {
-  const downline = await User.find({ uplineChain: uplineId }).select('_id');
-  const downlineIds = downline.map((d) => d._id);
-  if (downlineIds.length === 0) return 0;
-
-  const result = await Investment.aggregate([
-    { $match: { user: { $in: downlineIds }, _id: { $ne: excludeInvestmentId } } },
-    { $group: { _id: null, total: { $sum: '$amount' } } },
-  ]);
-  return result[0]?.total || 0;
+// Number of an upline's DIRECT referrals (sponsor === upline) who have at least one
+// investment of minInvestment or more. These are the "qualified directs" that unlock levels.
+async function countQualifiedDirects(uplineId, minInvestment) {
+  const directs = await User.find({ sponsor: uplineId }).select('_id');
+  if (directs.length === 0) return 0;
+  const qualified = await Investment.distinct('user', {
+    user: { $in: directs.map((d) => d._id) },
+    amount: { $gte: minInvestment },
+  });
+  return qualified.length;
 }
 
-// Distributes level income up to 5 levels of the upline chain from a downline's daily ROI
-// credit. Each level earns a flat % of the ROI itself (levelIncomePercentages[level-1] - not
-// cascaded from the level above), and each level's total earnings from this one investment are
-// capped at a flat % of the investment (levelIncomeCaps[level-1]). The cap/payout ratio is the
-// same across levels by default (0.3), so every level reaches its own cap in the same number of
-// days despite earning different daily amounts - see LevelSettingsPage.jsx. Once a leader hits
-// their level's cap, their payouts from this investment stop (partial payment on the day that
-// crosses the cap); other levels are unaffected since each level's cap is tracked independently.
+// Level N (1-based) is open once the upline has levelUnlockDirects[N-1] qualified directs.
+function isLevelUnlocked(level, qualifiedDirects, settings) {
+  const required = settings.levelUnlockDirects?.[level - 1];
+  if (required === undefined || required === null) return false;
+  return qualifiedDirects >= required;
+}
+
+// Everything the customer Team page needs to show which levels are open for this user.
+async function getLevelPlanStatus(userId) {
+  const settings = await getSettings();
+  const qualifiedDirects = await countQualifiedDirects(userId, settings.levelUnlockMinDirectInvestment);
+  const levels = settings.levelIncomePercentages.map((percentage, i) => ({
+    level: i + 1,
+    percentage,
+    requiredDirects: settings.levelUnlockDirects?.[i] ?? null,
+    unlocked: isLevelUnlocked(i + 1, qualifiedDirects, settings),
+  }));
+  return {
+    qualifiedDirects,
+    minDirectInvestment: settings.levelUnlockMinDirectInvestment,
+    levelIncomeDays: settings.levelIncomeDays,
+    unlockedLevels: levels.filter((l) => l.unlocked).length,
+    levels,
+  };
+}
+
+// Distributes level income up to 10 levels of the upline chain from a downline's daily ROI
+// credit. Called by roiService.creditRoi right after it has incremented
+// investment.roiDaysCredited, so that counter is the ROI day being paid (1, 2, 3, ...).
 //
-// Level 1 (the direct sponsor) always earns on the full ROI - there is no qualification
-// criteria for the direct sponsor, only for Level 2 and above. For Level 2+, the upline's
-// entire downline business (any depth) is netted against levelIncomeQualificationBusiness:
-// the first chunk of team business up to that threshold doesn't count, only the excess does.
-// Concretely - if this investment is the thing that pushes the upline's downline business
-// past the threshold, only the portion of THIS investment's amount above the threshold earns
-// that level income (scaled 1:1 into the ROI base); once the threshold has already been
-// cleared by prior business, the full investment counts from then on.
+//  - Payout: each level earns a flat % of that day's ROI (levelIncomePercentages[level-1],
+//    default 50/10/9/8/7/6/5/4/3/2 - not cascaded from the level above).
+//  - Unlock: an upline only earns from level N if they currently have at least
+//    levelUnlockDirects[N-1] direct referrals who each invested >= levelUnlockMinDirectInvestment
+//    (default: 5 directs open L1-5, 10 directs open L6-10). Checked fresh on every payout, so
+//    a level starts paying the day after it opens; missed days are not back-paid.
+//  - Duration: level income on one investment runs for its first levelIncomeDays ROI days
+//    (default 100) and then stops for every level. Example: a $1000 investment earning $5/day
+//    pays its Level 1 sponsor 50% = $2.50/day for 100 days = $250.
 async function distributeLevelIncome(investment, roiAmount) {
   const settings = await getSettings();
   if (!settings.levelDistributionEnabled) return;
 
+  const roiDay = investment.roiDaysCredited || 0;
+  if (roiDay < 1 || roiDay > settings.levelIncomeDays) return;
+
   const user = await User.findById(investment.user);
+  if (!user) return;
   const levelCount = Math.min(user.uplineChain.length, settings.levelIncomePercentages.length);
 
   for (let i = 0; i < levelCount; i += 1) {
     const level = i + 1;
     const uplineId = user.uplineChain[i];
 
-    let eligibleRoiAmount = roiAmount;
-
-    if (level >= 2) {
-      // eslint-disable-next-line no-await-in-loop
-      const priorBusiness = await getDownlineBusinessExcluding(uplineId, investment._id);
-      const newTotal = priorBusiness + investment.amount;
-      const eligibleInvestmentAmount = Math.min(
-        investment.amount,
-        Math.max(0, newTotal - settings.levelIncomeQualificationBusiness)
-      );
-      if (eligibleInvestmentAmount <= 0) continue; // eslint-disable-line no-continue
-      eligibleRoiAmount = (roiAmount * eligibleInvestmentAmount) / investment.amount;
-    }
-
     const payoutPercentage = settings.levelIncomePercentages[i];
-    const tierAmount = (eligibleRoiAmount * payoutPercentage) / 100;
-    if (tierAmount < MIN_PAYABLE_AMOUNT) continue; // eslint-disable-line no-continue
-
-    const capAmount = (investment.amount * settings.levelIncomeCaps[i]) / 100;
+    const amount = (roiAmount * payoutPercentage) / 100;
+    if (amount < MIN_PAYABLE_AMOUNT) continue; // eslint-disable-line no-continue
 
     // eslint-disable-next-line no-await-in-loop
-    const alreadyPaid = await getLeaderLevelIncomeSoFar(uplineId, investment._id);
-    if (alreadyPaid >= capAmount) continue; // eslint-disable-line no-continue
-
-    const amount = Math.min(tierAmount, capAmount - alreadyPaid);
-    if (amount < MIN_PAYABLE_AMOUNT) continue; // eslint-disable-line no-continue
+    const qualifiedDirects = await countQualifiedDirects(uplineId, settings.levelUnlockMinDirectInvestment);
+    if (!isLevelUnlocked(level, qualifiedDirects, settings)) continue; // eslint-disable-line no-continue
 
     // eslint-disable-next-line no-await-in-loop
     await LevelIncome.create({
@@ -127,6 +121,7 @@ async function distributeLevelIncome(investment, roiAmount) {
       fromUser: user._id,
       investment: investment._id,
       level,
+      roiDay,
       roiAmount,
       percentage: payoutPercentage,
       amount,
@@ -139,9 +134,16 @@ async function distributeLevelIncome(investment, roiAmount) {
       amount,
       'level_income',
       investment._id,
-      `Level ${level} income from ${user.name}'s ROI`
+      `Level ${level} income from ${user.name}'s ROI (day ${roiDay}/${settings.levelIncomeDays})`
     );
   }
 }
 
-module.exports = { getSettings, payReferralBonus, distributeLevelIncome };
+module.exports = {
+  getSettings,
+  payReferralBonus,
+  distributeLevelIncome,
+  countQualifiedDirects,
+  isLevelUnlocked,
+  getLevelPlanStatus,
+};

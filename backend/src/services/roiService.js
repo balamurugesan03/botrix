@@ -37,6 +37,7 @@ async function creditRoi(investment, rate, now = new Date()) {
   );
 
   investment.totalReturned += roiAmount;
+  investment.roiDaysCredited = (investment.roiDaysCredited || 0) + 1;
   investment.lastRoiCreditedAt = now;
   if (investment.totalReturned >= investment.capAmount) {
     investment.status = 'closed';
