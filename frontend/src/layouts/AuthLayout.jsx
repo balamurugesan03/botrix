@@ -3,6 +3,8 @@ import { useRef } from 'react';
 import { useMediaQuery } from '@mantine/hooks';
 import BrandLogo from '../components/BrandLogo';
 import { Logo3D, Word3D, CoinBanner } from '../components/Brand3D';
+import Card3D from '../components/Card3D';
+import AuthMarketTicker from '../components/AuthMarketTicker';
 import classes from './AuthLayout.module.css';
 
 const FEATURES = [
@@ -52,14 +54,13 @@ export default function AuthLayout({ title, subtitle, children }) {
       </div>
 
       <div className={classes.main}>
-        <div className={classes.formBox}>
-          <div className={classes.formGlow} aria-hidden="true" />
+        <Card3D header={<AuthMarketTicker />}>
           <div className={classes.mobileBrand}>
             <BrandLogo size={44} subtitle="Trading Platform" />
             <div ref={mobileStageRef} className={classes.mobileStage} aria-hidden="true" />
           </div>
           {children}
-        </div>
+        </Card3D>
       </div>
     </div>
   );
