@@ -162,7 +162,7 @@ export default function SupportAdminPage() {
                     display: 'block',
                     width: '100%',
                     borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                    background: selectedId === c.customer._id ? 'rgba(47, 125, 251, 0.12)' : 'transparent',
+                    background: selectedId === c.customer._id ? 'rgba(247, 147, 26, 0.12)' : 'transparent',
                   }}
                 >
                   <Group justify="space-between" wrap="nowrap" gap={6}>
@@ -234,9 +234,9 @@ export default function SupportAdminPage() {
                               padding: '8px 12px',
                               borderRadius: 14,
                               background: mine
-                                ? 'linear-gradient(135deg, #FFD86B, #D4AF37)'
-                                : 'rgba(212, 175, 55, 0.08)',
-                              color: mine ? '#1a1408' : 'inherit',
+                                ? 'linear-gradient(135deg, #f7931a, #d9a52e)'
+                                : 'rgba(217, 165, 46, 0.08)',
+                              color: mine ? '#1a1006' : 'inherit',
                               borderBottomRightRadius: mine ? 4 : 14,
                               borderBottomLeftRadius: mine ? 14 : 4,
                             }}

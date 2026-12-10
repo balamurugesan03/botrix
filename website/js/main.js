@@ -7,7 +7,33 @@ document.querySelectorAll('[data-login-link]').forEach((el) => (el.href = APP_LO
 document.querySelectorAll('[data-register-link]').forEach((el) => (el.href = APP_REGISTER_URL));
 document.getElementById('year').textContent = new Date().getFullYear();
 
+// ---------- 3D "BOTRIX" wordmark ----------
+// Splits each wordmark into letters so every letter can be extruded and animated in 3D
+// (a travelling wave + shimmer, and a full flip when the brand is hovered).
+document.querySelectorAll('.brand-word, .loader-word').forEach((word) => {
+  const text = word.textContent.trim().toUpperCase();
+  word.setAttribute('aria-label', text);
+  word.classList.add('word3d');
+  word.innerHTML = [...text]
+    .map((ch, i) => `<span class="w3d-l" style="--i:${i}" data-ch="${ch}" aria-hidden="true">${ch}</span>`)
+    .join('');
+});
+
 gsap.registerPlugin(ScrollTrigger);
+gsap.config({ force3D: true });
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+// ---------- Smooth scrolling (Lenis) driven by GSAP's ticker ----------
+// One shared clock for Lenis, ScrollTrigger and every tween keeps scroll-linked
+// animation locked to the display's refresh rate (no double rAF, no jitter).
+const reduceMotionScroll = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (window.Lenis && !reduceMotionScroll) {
+  const lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true, anchors: { offset: -70 } });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.__lenis = lenis;
+}
 
 // ---------- 3D coin edge geometry ----------
 // Builds the beveled rim of each .coin3d as a ring of thin rotated slices, forming a
@@ -78,51 +104,24 @@ if (scrollProgress) {
   });
 }
 
-// ---------- Hero entrance (fade + scale 0.8→1 + y 80→0 + blur 20px→0, Power4/Expo, 1.2s) ----------
+// ---------- Hero entrance (fade + scale 0.8→1 + y 80→0 + Power4/Expo, 1.2s) ----------
 gsap.set('.hero-title .w', { yPercent: 120, opacity: 0 });
-gsap.set('.reveal-hero', { y: 80, scale: 0.8, opacity: 0, filter: 'blur(20px)' });
+gsap.set('.reveal-hero', { y: 80, scale: 0.9, opacity: 0 });
 
 const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
 heroTl
   .to('.hero-title .w', { yPercent: 0, opacity: 1, duration: 0.9, stagger: 0.03, ease: 'power4.out' })
-  .to('.reveal-hero', { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 1.2, stagger: 0.12 }, '-=0.5')
-  .to('.chart-line', { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, '-=0.7')
-  .to('.panel-bars span', { scaleY: 1, duration: 0.7, stagger: 0.06, ease: 'back.out(1.7)' }, '-=1')
-  .to('.float-card-1', { opacity: 1, duration: 0.6 }, '-=0.5')
-  .to('.float-card-2', { opacity: 1, duration: 0.6 }, '-=0.4')
-  .to(['.coin', '.cube', '.orbit-ring'], { opacity: 1, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, '-=0.6')
-  .fromTo('.aura-ring', { opacity: 0 }, { opacity: 0.55, duration: 1.4 }, '-=0.8');
+  .to('.reveal-hero', { opacity: 1, y: 0, scale: 1, duration: 1.2, stagger: 0.12 }, '-=0.5');
 
-// Floating idle motion for stat cards
-gsap.to('.float-card-1', { y: '+=10', duration: 2.6, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-gsap.to('.float-card-2', { y: '-=10', duration: 2.2, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.3 });
-
-// Infinite floating drift for coins/cubes (the 3D spin itself is a CSS animation on
-// the nested .coin3d/.cube3d — keeping it off this GSAP tween avoids the two fighting
-// over the same transform).
-document.querySelectorAll('.coin').forEach((el, i) => {
-  gsap.to(el, {
-    y: `+=${14 + i * 4}`, x: `+=${(i % 2 === 0 ? 1 : -1) * (8 + i * 3)}`,
-    duration: 6 + i * 1.4, repeat: -1, yoyo: true, ease: 'sine.inOut',
-  });
-});
-document.querySelectorAll('.cube').forEach((el, i) => {
-  gsap.to(el, {
-    y: `+=${10 + i * 5}`,
-    duration: 8 + i * 2, repeat: -1, yoyo: true, ease: 'sine.inOut',
-  });
-});
-gsap.to('.orbit-ring', { rotate: 360, duration: 40, repeat: -1, ease: 'none' });
 
 // ---------- Scroll reveals ----------
-gsap.set('.reveal', { y: 40, scale: 0.96, filter: 'blur(6px)' });
+gsap.set('.reveal', { y: 40, scale: 0.96 });
 gsap.utils.toArray('.reveal').forEach((el) => {
   gsap.to(el, {
     opacity: 1,
     y: 0,
     scale: 1,
-    filter: 'blur(0px)',
     duration: 1,
     ease: 'power4.out',
     scrollTrigger: { trigger: el, start: 'top 85%' },
@@ -275,19 +274,47 @@ let autoplay = setInterval(() => goTo(current + 1), 5500);
   el.addEventListener('mouseleave', () => (autoplay = setInterval(() => goTo(current + 1), 5500)))
 );
 
-// ---------- Hero visual parallax + mouse-tracked coin/cube drift ----------
-const heroVisual = document.querySelector('.hero-visual');
 const finePointer = window.matchMedia('(pointer: fine)').matches;
-if (heroVisual && finePointer) {
-  heroVisual.addEventListener('mousemove', (e) => {
-    const rect = heroVisual.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    gsap.to('.panel-main', { rotateY: x * 6, rotateX: -y * 6, duration: 0.6, ease: 'power2.out', transformPerspective: 800 });
-    gsap.to('.coin', { x: (i) => x * (18 + i * 6), y: (i) => y * (18 + i * 6), duration: 0.8, ease: 'power2.out' });
+
+// ---------- 3D section transitions ----------
+// Each section tilts up out of depth as it enters, holds flat while read, then tilts away
+// as it leaves - like panels floating past the camera in the Botrix universe behind them.
+const reduceMotionSections = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduceMotionSections) {
+  gsap.utils.toArray('.section > .container, .cta-banner > .container').forEach((inner) => {
+    const section = inner.parentElement;
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true }, // Lenis already smooths
+    });
+    tl.fromTo(
+      inner,
+      { rotateX: 16, z: -260, y: 90, opacity: 0.15, transformOrigin: '50% 0%' },
+      { rotateX: 0, z: 0, y: 0, opacity: 1, ease: 'power2.out', duration: 0.35 }
+    )
+      .to(inner, { duration: 0.4 })
+      .to(inner, { rotateX: -10, z: -180, y: -50, opacity: 0.25, ease: 'power2.in', duration: 0.25 });
+
+    // golden warp line sweeping across the top edge as the section arrives
+    const line = document.createElement('div');
+    line.className = 'warp-line';
+    section.prepend(line);
+    gsap
+      .timeline({ scrollTrigger: { trigger: section, start: 'top 85%', toggleActions: 'play none none reverse' } })
+      .to(line, { scaleX: 1, opacity: 1, duration: 0.7, ease: 'expo.out' })
+      .to(line, { opacity: 0.18, duration: 1.2, ease: 'power2.out' });
   });
-  heroVisual.addEventListener('mouseleave', () => {
-    gsap.to('.panel-main', { rotateY: 0, rotateX: 0, duration: 0.6, ease: 'power2.out' });
+
+  // Package cards flip in from 3D, one after another
+  ScrollTrigger.create({
+    trigger: '#packagesGrid',
+    start: 'top 82%',
+    once: true,
+    onEnter: () =>
+      gsap.fromTo(
+        '#packagesGrid > *',
+        { rotateY: -75, z: -200, opacity: 0, transformOrigin: '0% 50%' },
+        { rotateY: 0, z: 0, opacity: 1, duration: 1.1, stagger: 0.12, ease: 'expo.out', clearProps: 'transform' }
+      ),
   });
 }
 
@@ -362,8 +389,8 @@ if (footer) {
 
   // Dual-tone palette — particles alternate between the brand cyan and violet accent.
   const PARTICLE_COLORS = [
-    { dot: 'rgba(92, 232, 255, 0.6)', line: 'rgba(0, 217, 255,' },
-    { dot: 'rgba(177, 140, 250, 0.6)', line: 'rgba(139, 92, 246,' },
+    { dot: 'rgba(121, 166, 255, 0.6)', line: 'rgba(61, 123, 255,' },
+    { dot: 'rgba(255, 224, 138, 0.6)', line: 'rgba(245, 200, 76,' },
   ];
 
   function resize() {

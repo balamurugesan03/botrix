@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   SimpleGrid,
   Card,
@@ -37,6 +38,8 @@ import GlossyStatCard from '../../components/GlossyStatCard';
 import UserProfileCard from '../../components/UserProfileCard';
 import NotificationTicker from '../../components/NotificationTicker';
 import PayoutCutoffBanner from '../../components/PayoutCutoffBanner';
+import { BalanceCard, EngineCard, CoinSelector, PriceChartCard } from '../../components/MarketDashboard';
+import { useLivePrices } from '../../services/marketService';
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '');
 
@@ -47,6 +50,9 @@ export default function DashboardPage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const statsGridRef = useRef(null);
+  const [coin, setCoin] = useState('BTC');
+  const prices = useLivePrices();
+  const navigate = useNavigate();
 
   useEffect(() => {
     getSummary().then((res) => setSummary(res.summary));
@@ -208,12 +214,24 @@ export default function DashboardPage() {
   const referralLink = `${window.location.origin}${import.meta.env.BASE_URL}register?ref=${summary.referralCode}`;
 
   return (
-    <Stack>
-      <Title order={2}>Dashboard</Title>
-
+    <Stack gap="md">
       <NotificationTicker />
 
-      <PayoutCutoffBanner />
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+        <Stack gap="md">
+          <BalanceCard wallet={summary.wallet} btc={prices?.BTC} />
+          <EngineCard
+            activePackages={summary.activePackages}
+            todayRoiRate={summary.todayRoiRate}
+            onPower={() => (summary.activePackages > 0 ? openHistory('activePackages') : navigate('/deposit'))}
+          />
+          <CoinSelector selected={coin} onSelect={setCoin} prices={prices} />
+        </Stack>
+        <Stack gap="md">
+          <PriceChartCard symbol={coin} price={prices?.[coin]} />
+          <PayoutCutoffBanner />
+        </Stack>
+      </SimpleGrid>
 
       <UserProfileCard
         userId={summary.referralCode}
@@ -248,7 +266,7 @@ export default function DashboardPage() {
         </Group>
       </Card>
 
-      <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} ref={statsGridRef}>
+      <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm" ref={statsGridRef}>
         <GlossyStatCard
           label="Total Invested"
           value={`$${summary.totalInvested.toFixed(2)}`}

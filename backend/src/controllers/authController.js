@@ -63,9 +63,9 @@ const register = catchAsync(async (req, res) => {
   // Best-effort: registration must succeed even if the mail server is unreachable.
   sendMail({
     to: normalizedEmail,
-    subject: 'Welcome to Velocity X - Your Customer ID',
-    text: `Hi ${name},\n\nWelcome to Velocity X! Your Customer ID is ${referralCode}.\n\nYou can use this Customer ID (or your email) along with your password to log in.\n\nKeep it safe.`,
-    html: `<p>Hi ${name},</p><p>Welcome to Velocity X! Your Customer ID is <strong>${referralCode}</strong>.</p><p>You can use this Customer ID (or your email) along with your password to log in.</p><p>Keep it safe.</p>`,
+    subject: 'Welcome to Botrix - Your Customer ID',
+    text: `Hi ${name},\n\nWelcome to Botrix! Your Customer ID is ${referralCode}.\n\nYou can use this Customer ID (or your email) along with your password to log in.\n\nKeep it safe.`,
+    html: `<p>Hi ${name},</p><p>Welcome to Botrix! Your Customer ID is <strong>${referralCode}</strong>.</p><p>You can use this Customer ID (or your email) along with your password to log in.</p><p>Keep it safe.</p>`,
   }).catch((err) => console.error('Failed to send registration email:', err.message));
 
   const token = signToken(user);

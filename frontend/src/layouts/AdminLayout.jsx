@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AppShell, Burger, Group, Menu, UnstyledButton, ActionIcon, MantineProvider } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Outlet, useNavigate } from 'react-router-dom';
-import { luxuryTheme } from '../theme.js';
+import { appTheme } from '../theme.js';
 import {
   IconDashboard,
   IconUsers,
@@ -102,8 +102,8 @@ export default function AdminLayout() {
   };
 
   return (
-    <MantineProvider theme={luxuryTheme} cssVariablesSelector=".velocity-luxury" forceColorScheme="dark">
-    <div className="velocity-luxury">
+    <MantineProvider theme={appTheme} cssVariablesSelector=".botrix-app" forceColorScheme="dark">
+    <div className="botrix-app">
     <AppShell
       header={{ height: 60 }}
       navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !opened } }}
@@ -111,8 +111,8 @@ export default function AdminLayout() {
     >
       <AppShell.Header
         style={{
-          borderBottom: '1px solid rgba(212, 175, 55, 0.22)',
-          background: 'linear-gradient(90deg, rgba(90, 16, 48, 0.92), rgba(58, 20, 112, 0.9) 40%, rgba(18, 36, 106, 0.9) 75%, rgba(11, 74, 82, 0.9))',
+          borderBottom: '1px solid rgba(217, 165, 46, 0.22)',
+          background: 'rgba(16, 13, 9, 0.85)',
           backdropFilter: 'blur(14px)',
           WebkitBackdropFilter: 'blur(14px)',
         }}
@@ -132,14 +132,14 @@ export default function AdminLayout() {
                         width: 32,
                         height: 32,
                         borderRadius: 8,
-                        background: 'linear-gradient(135deg, #FFD86B, #D4AF37)',
+                        background: 'linear-gradient(135deg, #f7931a, #d9a52e)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#1a1408',
+                        color: '#1a1006',
                         fontWeight: 700,
                         fontSize: 13,
-                        boxShadow: '0 4px 12px rgba(212, 175, 55, 0.4)',
+                        boxShadow: '0 4px 12px rgba(217, 165, 46, 0.4)',
                       }}
                     >
                       {getInitials(user?.name)}
@@ -159,7 +159,7 @@ export default function AdminLayout() {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p={0} style={{ border: 'none', background: 'linear-gradient(180deg, #2e1450 0%, #1c2470 55%, #0b3a4a 100%)' }}>
+      <AppShell.Navbar p={0} style={{ border: 'none', background: 'linear-gradient(180deg, #1a1714 0%, #140f0a 60%, #100d09 100%)' }}>
         <Sidebar
           brandSubtitle="Admin Panel"
           groups={buildGroups(supportUnread)}
@@ -172,16 +172,8 @@ export default function AdminLayout() {
 
       <AppShell.Main
         style={{
-          background: `
-            linear-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px) 0 0 / 100% 56px,
-            linear-gradient(90deg, rgba(212, 175, 55, 0.05) 1px, transparent 1px) 0 0 / 56px 100%,
-            linear-gradient(115deg, transparent 46%, rgba(212, 175, 55, 0.05) 50%, transparent 54%) 0 0 / 220px 220px,
-            radial-gradient(1200px 680px at 100% -8%, rgba(236, 72, 153, 0.22), transparent 55%),
-            radial-gradient(950px 560px at -10% 10%, rgba(255, 216, 107, 0.08), transparent 52%),
-            radial-gradient(700px 480px at 8% 100%, rgba(20, 184, 166, 0.16), transparent 55%),
-            radial-gradient(900px 560px at 55% 120%, rgba(255, 216, 107, 0.05), transparent 60%),
-            linear-gradient(135deg, #5a1030 0%, #3a1470 22%, #1c2470 48%, #0d3d62 72%, #0b4a52 100%)
-          `,
+          background:
+            'radial-gradient(1000px 560px at 100% -8%, rgba(247, 147, 26, 0.1), transparent 60%), #100d09',
           backgroundAttachment: 'fixed',
         }}
       >

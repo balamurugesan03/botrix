@@ -1,5 +1,8 @@
 import { IconTrendingUp, IconUsers, IconShieldCheck, IconClockHour4 } from '@tabler/icons-react';
-import logoMark from '../assets/logo-mark.png';
+import { useRef } from 'react';
+import { useMediaQuery } from '@mantine/hooks';
+import BrandLogo from '../components/BrandLogo';
+import { Logo3D, Word3D, CoinBanner } from '../components/Brand3D';
 import classes from './AuthLayout.module.css';
 
 const FEATURES = [
@@ -10,14 +13,25 @@ const FEATURES = [
 ];
 
 export default function AuthLayout({ title, subtitle, children }) {
+  const stageRef = useRef(null);
+  const mobileStageRef = useRef(null);
+  const mobile = useMediaQuery('(max-width: 900px)');
   return (
     <div className={classes.wrapper}>
+      {/* full-screen 3D layer: the swapping coin sits on the stage, its blast fills the screen */}
+      {mobile ? (
+        <CoinBanner key="m" anchorRef={mobileStageRef} size={0.42} minis={28} stars={false} className={`${classes.universe} ${classes.universeTop}`} />
+      ) : (
+        <CoinBanner key="d" anchorRef={stageRef} size={0.42} className={classes.universe} />
+      )}
       <div className={classes.side}>
         <div className={classes.content}>
-          <div className={classes.brand}>
-            <img src={logoMark} alt="Velocity" className={classes.brandMark} />
-            <div className={classes.brandWord}>Velocity</div>
+          <div className={`${classes.brand} bx-brand`}>
+            <Logo3D size={46} />
+            <Word3D text="BOTRIX" fontSize={24} />
           </div>
+
+          <div ref={stageRef} className={classes.coinStage} aria-hidden="true" />
 
           <div className={classes.headline}>{title}</div>
           <div className={classes.subcopy}>{subtitle}</div>
@@ -34,12 +48,16 @@ export default function AuthLayout({ title, subtitle, children }) {
           </div>
         </div>
 
-        <div className={classes.footer}>© {new Date().getFullYear()} Velocity. All rights reserved.</div>
+        <div className={classes.footer}>© {new Date().getFullYear()} Botrix Trading Co. All rights reserved.</div>
       </div>
 
       <div className={classes.main}>
         <div className={classes.formBox}>
           <div className={classes.formGlow} aria-hidden="true" />
+          <div className={classes.mobileBrand}>
+            <BrandLogo size={44} subtitle="Trading Platform" />
+            <div ref={mobileStageRef} className={classes.mobileStage} aria-hidden="true" />
+          </div>
           {children}
         </div>
       </div>

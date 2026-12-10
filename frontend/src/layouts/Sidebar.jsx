@@ -1,7 +1,7 @@
 import { ScrollArea, ActionIcon, Tooltip, Badge } from '@mantine/core';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { IconLogout } from '@tabler/icons-react';
-import logoMark from '../assets/logo-mark.png';
+import { Logo3D, Word3D } from '../components/Brand3D';
 import classes from './Sidebar.module.css';
 
 export default function Sidebar({ brandSubtitle, groups, user, onLogout, onNavigate, variant }) {
@@ -15,10 +15,10 @@ export default function Sidebar({ brandSubtitle, groups, user, onLogout, onNavig
 
   return (
     <div className={`${classes.navbar} ${variant === 'customer' ? classes.navbarCustomer : ''}`}>
-      <div className={classes.brand}>
-        <img src={logoMark} alt="Velocity" className={classes.brandMark} />
+      <div className={`${classes.brand} bx-brand`}>
+        <Logo3D size={34} />
         <div>
-          <div className={classes.brandText}>Velocity</div>
+          <Word3D text="BOTRIX" fontSize={15} />
           <div className={classes.brandSub}>{brandSubtitle}</div>
         </div>
       </div>

@@ -1,45 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppShell, Burger, Group, Badge, Menu, UnstyledButton, ActionIcon, Indicator, Text, Button, MantineProvider } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
+import { Menu, Indicator, Text, Button, MantineProvider } from '@mantine/core';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
-import { luxuryTheme } from '../theme.js';
+import { appTheme } from '../theme.js';
 import {
-  IconDashboard,
-  IconCash,
-  IconArrowDownCircle,
-  IconWallet,
+  IconLayoutGrid,
+  IconCpu,
   IconUsers,
-  IconFileCheck,
-  IconChevronDown,
+  IconArrowUpRight,
+  IconWallet,
+  IconLock,
+  IconBell,
+  IconSettings,
   IconLogout,
   IconUserCircle,
   IconHeadset,
-  IconBell,
+  IconFileCheck,
 } from '@tabler/icons-react';
 import { useAuth } from '../context/AuthContext';
 import { myUnreadCount as mySupportUnreadCount, SUPPORT_READ_EVENT } from '../services/supportService';
 import { myUnreadCount as myNotificationUnreadCount, NOTIFICATIONS_READ_EVENT } from '../services/notificationService';
-import Sidebar from './Sidebar';
+import BrandLogo from '../components/BrandLogo';
+import classes from './CustomerLayout.module.css';
 
 const UNREAD_POLL_INTERVAL = 15000;
 
-function buildGroups(supportUnread) {
-  return [
-    {
-      links: [
-        { to: '/', label: 'Dashboard', icon: IconDashboard },
-        { to: '/deposit', label: 'Deposit', icon: IconCash },
-        { to: '/withdraw', label: 'Withdraw', icon: IconArrowDownCircle },
-        { to: '/wallet', label: 'Wallet', icon: IconWallet },
-        { to: '/team', label: 'My Team', icon: IconUsers },
-        { to: '/kyc', label: 'KYC', icon: IconFileCheck },
-        { to: '/profile', label: 'Profile', icon: IconUserCircle },
-        { to: '/support', label: 'Support', icon: IconHeadset, badge: supportUnread },
-      ],
-    },
-  ];
-}
+const NAV = [
+  { to: '/', label: 'Home', icon: IconLayoutGrid },
+  { to: '/deposit', label: 'Deposit', icon: IconCpu },
+  { to: '/team', label: 'Team', icon: IconUsers },
+  { to: '/withdraw', label: 'Withdraw', icon: IconArrowUpRight },
+  { to: '/wallet', label: 'Wallet', icon: IconWallet },
+];
 
 function getInitials(name) {
   if (!name) return '?';
@@ -52,7 +44,6 @@ function getInitials(name) {
 }
 
 export default function CustomerLayout() {
-  const [opened, { toggle, close }] = useDisclosure();
   const { user, logout, isImpersonating, returnToAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,15 +51,11 @@ export default function CustomerLayout() {
   const [notifUnread, setNotifUnread] = useState(0);
   const mainRef = useRef(null);
 
-  // Every page fades + rises in on navigation - a consistent, lightweight "premium"
-  // transition across the whole panel without needing per-page animation code.
+  // Every page fades + rises in on navigation.
   useEffect(() => {
     if (!mainRef.current) return;
-    gsap.fromTo(
-      mainRef.current,
-      { opacity: 0, y: 14 },
-      { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }
-    );
+    gsap.fromTo(mainRef.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+    window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
   useEffect(() => {
@@ -103,119 +90,112 @@ export default function CustomerLayout() {
     navigate('/admin/users');
   };
 
+  const inactive = user && user.status !== 'active';
+  const showBanner = inactive && location.pathname !== '/deposit';
+
   return (
-    <MantineProvider theme={luxuryTheme} cssVariablesSelector=".velocity-luxury" forceColorScheme="dark">
-    <div className="velocity-luxury">
-    <AppShell
-      header={{ height: isImpersonating ? 96 : 60 }}
-      navbar={{ width: 250, breakpoint: 'sm', collapsed: { mobile: !opened } }}
-      padding="md"
-    >
-      <AppShell.Header
-        style={{
-          borderBottom: '1px solid rgba(212, 175, 55, 0.22)',
-          background: 'linear-gradient(90deg, rgba(90, 16, 48, 0.92), rgba(58, 20, 112, 0.9) 40%, rgba(18, 36, 106, 0.9) 75%, rgba(11, 74, 82, 0.9))',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-        }}
-      >
+    <MantineProvider theme={appTheme} cssVariablesSelector=".botrix-app" forceColorScheme="dark">
+      <div className={`botrix-app ${classes.shell}`}>
         {isImpersonating && (
-          <Group
-            justify="space-between"
-            px="md"
-            py={6}
-            style={{
-              background: 'rgba(255, 161, 22, 0.16)',
-              borderBottom: '1px solid rgba(255, 161, 22, 0.4)',
-            }}
-          >
+          <div className={classes.impersonate}>
             <Text size="xs" fw={600} c="orange">
               Admin session: viewing as {user?.name}
             </Text>
             <Button size="compact-xs" color="orange" onClick={handleReturnToAdmin}>
               Return to Admin
             </Button>
-          </Group>
+          </div>
         )}
-        <Group h={60} px="md" justify="space-between">
-          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-          <Group gap="sm" ml="auto">
-            <Indicator color="red" size={16} label={notifUnread > 9 ? '9+' : notifUnread} disabled={notifUnread === 0}>
-              <ActionIcon variant="subtle" color="gray" size="lg" onClick={() => navigate('/notifications')}>
-                <IconBell size={18} />
-              </ActionIcon>
-            </Indicator>
-            <Badge size="lg" color={user?.status === 'active' ? 'green' : 'yellow'}>
-              {user?.status}
-            </Badge>
-            <Menu shadow="md" width={190} position="bottom-end">
-              <Menu.Target>
-                <UnstyledButton>
-                  <Group gap={6}>
-                    <div
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 8,
-                        background: 'linear-gradient(135deg, #FFD86B, #D4AF37)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#1a1408',
-                        fontWeight: 700,
-                        fontSize: 13,
-                        boxShadow: '0 4px 12px rgba(212, 175, 55, 0.4)',
-                      }}
-                    >
-                      {getInitials(user?.name)}
-                    </div>
-                    <IconChevronDown size={14} />
-                  </Group>
-                </UnstyledButton>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Label>{user?.name}</Menu.Label>
-                <Menu.Item leftSection={<IconLogout size={14} />} color="red" onClick={handleLogout}>
-                  Logout
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-          </Group>
-        </Group>
-      </AppShell.Header>
 
-      <AppShell.Navbar p={0} style={{ border: 'none', background: 'linear-gradient(180deg, #2e1450 0%, #1c2470 55%, #0b3a4a 100%)' }}>
-        <Sidebar
-          brandSubtitle="Investment Platform"
-          groups={buildGroups(supportUnread)}
-          user={{ initials: getInitials(user?.name), name: user?.name, role: user?.role }}
-          onLogout={handleLogout}
-          onNavigate={close}
-          variant="customer"
-        />
-      </AppShell.Navbar>
+        <header className={classes.header}>
+          <div className={classes.headerInner}>
+            <BrandLogo size={40} subtitle="Trading Platform" onClick={() => navigate('/')} />
+            <div className={classes.headerActions}>
+              <button className={classes.iconBtn} onClick={() => navigate('/kyc')} aria-label="Security & KYC" title="Security & KYC">
+                <IconLock size={18} />
+              </button>
+              <Indicator color="red" size={15} label={notifUnread > 9 ? '9+' : notifUnread} disabled={notifUnread === 0} offset={4}>
+                <button className={classes.iconBtn} onClick={() => navigate('/notifications')} aria-label="Notifications" title="Notifications">
+                  <IconBell size={18} />
+                </button>
+              </Indicator>
+              <Menu shadow="md" width={210} position="bottom-end">
+                <Menu.Target>
+                  <button className={classes.avatarBtn} aria-label="Account menu">
+                    <span>{getInitials(user?.name)}</span>
+                    <span className={classes.avatarGear}>
+                      <IconSettings size={10} stroke={2.4} />
+                    </span>
+                  </button>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Label>{user?.name}</Menu.Label>
+                  <Menu.Item leftSection={<IconUserCircle size={15} />} onClick={() => navigate('/profile')}>
+                    Profile
+                  </Menu.Item>
+                  <Menu.Item leftSection={<IconFileCheck size={15} />} onClick={() => navigate('/kyc')}>
+                    KYC Verification
+                  </Menu.Item>
+                  <Menu.Item
+                    leftSection={<IconHeadset size={15} />}
+                    rightSection={supportUnread ? <span className={classes.menuBadge}>{supportUnread}</span> : null}
+                    onClick={() => navigate('/support')}
+                  >
+                    Support
+                  </Menu.Item>
+                  <Menu.Item leftSection={<IconBell size={15} />} onClick={() => navigate('/notifications')}>
+                    Notifications
+                  </Menu.Item>
+                  <Menu.Divider />
+                  <Menu.Item leftSection={<IconLogout size={15} />} color="red" onClick={handleLogout}>
+                    Logout
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            </div>
+          </div>
+        </header>
 
-      <AppShell.Main
-        style={{
-          background: `
-            linear-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px) 0 0 / 100% 56px,
-            linear-gradient(90deg, rgba(212, 175, 55, 0.05) 1px, transparent 1px) 0 0 / 56px 100%,
-            linear-gradient(115deg, transparent 46%, rgba(212, 175, 55, 0.05) 50%, transparent 54%) 0 0 / 220px 220px,
-            radial-gradient(1200px 680px at 100% -8%, rgba(236, 72, 153, 0.22), transparent 55%),
-            radial-gradient(950px 560px at -10% 10%, rgba(255, 216, 107, 0.08), transparent 52%),
-            radial-gradient(700px 480px at 8% 100%, rgba(20, 184, 166, 0.16), transparent 55%),
-            radial-gradient(900px 560px at 55% 120%, rgba(255, 216, 107, 0.05), transparent 60%),
-            linear-gradient(135deg, #5a1030 0%, #3a1470 22%, #1c2470 48%, #0d3d62 72%, #0b4a52 100%)
-          `,
-          backgroundAttachment: 'fixed',
-        }}
-      >
-        <div ref={mainRef}>
-          <Outlet />
-        </div>
-      </AppShell.Main>
-    </AppShell>
-    </div>
+        <main className={`${classes.main} ${showBanner ? classes.mainWithBanner : ''}`}>
+          <div ref={mainRef}>
+            <Outlet />
+          </div>
+        </main>
+
+        {showBanner && (
+          <div className={classes.banner}>
+            <div className={classes.bannerIcon}>
+              <IconLock size={20} stroke={2.2} />
+            </div>
+            <div className={classes.bannerText}>
+              <div className={classes.bannerTitle}>Your account is not active yet</div>
+              <div className={classes.bannerSub}>Make a deposit to unlock earnings.</div>
+            </div>
+            <button className={classes.bannerBtn} onClick={() => navigate('/deposit')}>
+              Deposit
+            </button>
+          </div>
+        )}
+
+        <nav className={classes.nav} aria-label="Main">
+          {NAV.map((item) => {
+            const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+            return (
+              <button
+                key={item.to}
+                className={`${classes.navItem} ${active ? classes.navItemActive : ''}`}
+                onClick={() => navigate(item.to)}
+                aria-current={active ? 'page' : undefined}
+              >
+                <span className={classes.navIcon}>
+                  <item.icon size={21} stroke={1.8} />
+                </span>
+                <span className={classes.navLabel}>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
     </MantineProvider>
   );
 }

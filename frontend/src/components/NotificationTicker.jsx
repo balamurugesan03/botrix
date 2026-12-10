@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Modal, Stack, Card, Text, Title, Group, Badge } from '@mantine/core';
-import { ThemeIcon } from '@mantine/core';
 import { IconSpeakerphone, IconClock } from '@tabler/icons-react';
 import { myNotifications } from '../services/notificationService';
+import { getPrices, COINS, formatUsd } from '../services/marketService';
 import classes from './NotificationTicker.module.css';
 
 const POLL_INTERVAL = 30000;
+const PRICE_INTERVAL = 60000;
 const LAST_SEEN_KEY = 'ticker_last_seen_notification_id';
 
 function getLastSeenId() {
@@ -56,8 +57,10 @@ function Countdown({ target }) {
   );
 }
 
+// LIVE ticker: admin broadcasts (tap to open them) followed by live market prices.
 export default function NotificationTicker() {
   const [items, setItems] = useState([]);
+  const [prices, setPrices] = useState(null);
   const [opened, setOpened] = useState(false);
   const [lastSeenId, setLastSeenIdState] = useState(getLastSeenId);
 
@@ -71,52 +74,82 @@ export default function NotificationTicker() {
     return () => clearInterval(interval);
   }, []);
 
-  if (items.length === 0) return null;
+  useEffect(() => {
+    const load = () => getPrices().then(setPrices).catch(() => {});
+    load();
+    const interval = setInterval(load, PRICE_INTERVAL);
+    return () => clearInterval(interval);
+  }, []);
+
+  const hasBroadcasts = items.length > 0;
+  if (!hasBroadcasts && !prices) return null;
 
   // items are sorted newest-first, so items[0] is the latest broadcast.
-  const latestId = items[0]._id;
-  const isNew = latestId !== lastSeenId;
+  const latestId = hasBroadcasts ? items[0]._id : null;
+  const isNew = hasBroadcasts && latestId !== lastSeenId;
 
   const handleOpen = () => {
+    if (!hasBroadcasts) return;
     setOpened(true);
     setLastSeenId(latestId);
     setLastSeenIdState(latestId);
   };
 
-  const text = items.map((n) => `${n.title}: ${n.message}`).join('     •     ');
-  // Longer combined text needs more time to fully cross the screen at a steady pace.
-  const duration = Math.max(15, Math.min(60, text.length * 0.12));
+  const segments = (keyPrefix) => [
+    ...items.map((n) => (
+      <span key={`${keyPrefix}${n._id}`} className={classes.seg}>
+        <IconSpeakerphone size={14} className={classes.segIcon} />
+        <b className={classes.gold}>{n.title}:</b>
+        <span>{n.message}</span>
+      </span>
+    )),
+    ...(prices
+      ? COINS.filter((c) => prices[c.symbol]).map((c) => {
+          const p = prices[c.symbol];
+          const up = p.change >= 0;
+          return (
+            <span key={`${keyPrefix}${c.symbol}`} className={classes.seg}>
+              <b className={classes.gold}>{c.symbol}</b>
+              <span>{formatUsd(p.price)}</span>
+              <span className={up ? classes.up : classes.down}>
+                {up ? '+' : ''}
+                {p.change.toFixed(2)}%
+              </span>
+            </span>
+          );
+        })
+      : []),
+  ];
+
+  const textLength = items.reduce((n, i) => n + i.title.length + i.message.length, 0) + (prices ? 160 : 0);
+  // Longer combined text needs more time to cross the screen at a steady pace.
+  const duration = Math.max(18, Math.min(90, textLength * 0.18));
 
   return (
     <div className={classes.outer}>
       {isNew && (
         <div className={classes.callout} aria-hidden="true">
-          <span>Click here</span>
-          <svg className={classes.calloutArrow} width="26" height="20" viewBox="0 0 26 20" fill="none">
-            <path
-              d="M2 2C10 2 16 6 20 16"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path d="M13 12L20 16L18 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          </svg>
+          New announcement — tap to read
         </div>
       )}
       <div
         className={classes.wrap}
-        role="button"
-        tabIndex={0}
+        role={hasBroadcasts ? 'button' : undefined}
+        tabIndex={hasBroadcasts ? 0 : undefined}
+        style={{ cursor: hasBroadcasts ? 'pointer' : 'default' }}
         onClick={handleOpen}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleOpen()}
       >
-        <ThemeIcon size={30} radius="xl" variant="light" color="gold" className={classes.icon}>
-          <IconSpeakerphone size={16} />
-        </ThemeIcon>
+        <span className={classes.live}>
+          <span className={classes.liveDot} />
+          LIVE
+        </span>
         <div className={classes.track}>
-          <div className={classes.item} style={{ animationDuration: `${duration}s` }}>
-            {text}
+          <div className={classes.rail} style={{ animationDuration: `${duration}s` }}>
+            <div className={classes.group}>{segments('a')}</div>
+            <div className={classes.group} aria-hidden="true">
+              {segments('b')}
+            </div>
           </div>
         </div>
       </div>

@@ -114,9 +114,9 @@ export default function SupportPage() {
                         padding: '8px 12px',
                         borderRadius: 14,
                         background: mine
-                          ? 'linear-gradient(135deg, #FFD86B, #D4AF37)'
-                          : 'rgba(212, 175, 55, 0.08)',
-                        color: mine ? '#1a1408' : 'inherit',
+                          ? 'linear-gradient(135deg, #f7931a, #d9a52e)'
+                          : 'rgba(217, 165, 46, 0.08)',
+                        color: mine ? '#1a1006' : 'inherit',
                         borderBottomRightRadius: mine ? 4 : 14,
                         borderBottomLeftRadius: mine ? 14 : 4,
                       }}

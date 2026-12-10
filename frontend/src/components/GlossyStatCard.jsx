@@ -51,8 +51,8 @@ export default function GlossyStatCard({ label, value, color = 'blue', icon: Ico
                   ? {
                       position: 'relative',
                       zIndex: 2,
-                      background: 'linear-gradient(135deg, #FFD86B, #D4AF37)',
-                      color: '#1a1408',
+                      background: 'linear-gradient(135deg, #f7931a, #d9a52e)',
+                      color: '#1a1006',
                     }
                   : { position: 'relative', zIndex: 2 }
               }

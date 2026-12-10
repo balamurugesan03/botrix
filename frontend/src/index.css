@@ -1,42 +1,53 @@
+:root {
+  --bx-bg: #100d09;
+  --bx-bg2: #1a1714;
+  --bx-card: #1d1d1f;
+  --bx-brown: #302013;
+  --bx-orange: #f7931a;
+  --bx-gold: #d9a52e;
+  --bx-text: #ffffff;
+  --bx-muted: #999999;
+  --bx-green: #22c55e;
+  --bx-red: #e74c3c;
+  --bx-border: rgba(247, 147, 26, 0.25);
+  --bx-grad: linear-gradient(135deg, #ffb347 0%, #f7931a 55%, #d9721a 100%);
+  --mantine-color-body: #100d09;
+}
+
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  background: linear-gradient(135deg, #5a1030 0%, #3a1470 22%, #1c2470 48%, #0d3d62 72%, #0b4a52 100%) fixed;
+  background: var(--bx-bg);
+  color: var(--bx-text);
+  overflow-x: hidden;
+}
+
+body {
+  background:
+    radial-gradient(900px 520px at 100% -10%, rgba(247, 147, 26, 0.1), transparent 60%),
+    radial-gradient(700px 480px at -10% 110%, rgba(217, 165, 46, 0.06), transparent 60%),
+    var(--bx-bg) fixed;
 }
 
 #root {
   min-height: 100svh;
 }
 
-/* ---------- Glossy 3D card treatment (shared with website's feature/package cards) ---------- */
+/* ---------- Card treatment: charcoal + fine gold border ---------- */
 .glossy-card {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(180deg, #211f1f 0%, var(--bx-card) 100%) !important;
+  border-color: var(--bx-border) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
   transform-style: preserve-3d;
   will-change: transform;
   transition: transform 0.15s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-.glossy-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(139, 92, 246, 0.24) 45%, rgba(20, 184, 166, 0.22) 80%, rgba(255, 255, 255, 0.02));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 .glossy-card::after {
@@ -46,7 +57,7 @@ body {
   left: -60%;
   width: 50%;
   height: 260%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  background: linear-gradient(120deg, transparent, rgba(247, 147, 26, 0.06), transparent);
   transform: rotate(20deg) translateX(-40%);
   opacity: 0;
   transition: opacity 0.4s ease;
@@ -54,8 +65,8 @@ body {
 }
 
 .glossy-card:hover {
-  border-color: rgba(139, 92, 246, 0.4) !important;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(20, 184, 166, 0.16);
+  border-color: rgba(247, 147, 26, 0.45) !important;
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.6), 0 0 26px rgba(247, 147, 26, 0.12);
 }
 
 .glossy-card:hover::after {
@@ -68,65 +79,57 @@ body {
   }
 }
 
-/* ---------- Global input polish (every page, not just auth) ---------- */
+/* ---------- Inputs / buttons ---------- */
+:root,
+.botrix-app {
+  --mantine-color-text: #ffffff;
+  --mantine-color-dimmed: #999999;
+}
+
 .mantine-Input-input {
+  background: var(--bx-bg2);
+  border-color: rgba(247, 147, 26, 0.18);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .mantine-Input-input:focus {
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.22);
+  border-color: var(--bx-orange);
+  box-shadow: 0 0 0 3px rgba(247, 147, 26, 0.2);
 }
 
-/* ---------- Global button polish ---------- */
 .mantine-Button-root {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mantine-Button-root[data-variant='filled']:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(236, 72, 153, 0.26), 0 4px 16px rgba(139, 92, 246, 0.2);
+  box-shadow: 0 12px 26px rgba(247, 147, 26, 0.28);
 }
 
 .mantine-Button-root[data-variant='filled']:active {
   transform: translateY(0);
 }
 
-/* ---------- Customer panel: luxury black-and-gold overrides (scoped, admin untouched) ---------- */
-.velocity-luxury .glossy-card {
-  background: linear-gradient(180deg, rgba(212, 175, 55, 0.05), rgba(255, 255, 255, 0.012)) !important;
-  border-color: rgba(212, 175, 55, 0.16) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+.mantine-Modal-content,
+.mantine-Menu-dropdown,
+.mantine-Popover-dropdown {
+  background: var(--bx-bg2);
+  border: 1px solid var(--bx-border);
 }
 
-.velocity-luxury .glossy-card::before {
-  background: linear-gradient(150deg, rgba(255, 216, 107, 0.3), rgba(212, 175, 55, 0.28) 45%, rgba(255, 255, 255, 0.03) 80%, rgba(212, 175, 55, 0.05));
+.mantine-Modal-header {
+  background: var(--bx-bg2);
 }
 
-.velocity-luxury .glossy-card:hover {
-  border-color: rgba(255, 216, 107, 0.4) !important;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(212, 175, 55, 0.18);
+.mantine-Table-tr[data-striped='odd'],
+.mantine-Table-table[data-striped] tbody tr:nth-of-type(odd) {
+  background: rgba(247, 147, 26, 0.03);
 }
 
-.velocity-luxury .mantine-Input-input:focus {
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+/* Thin, unobtrusive scrollbars for horizontal coin/ticker rails */
+.bx-hscroll {
+  scrollbar-width: none;
 }
-
-.velocity-luxury .mantine-Button-root[data-variant='filled']:hover {
-  box-shadow: 0 12px 28px rgba(212, 175, 55, 0.3), 0 4px 16px rgba(255, 216, 107, 0.16);
-}
-
-/* ---------- Gold text everywhere ---------- */
-:root,
-.velocity-luxury {
-  --mantine-color-text: #ffd86b;
-  --mantine-color-dimmed: #c7a968;
-}
-
-body {
-  color: #ffd86b;
-}
-
-/* Filled buttons on the red (non-luxury) theme get gold labels too. */
-.mantine-Button-root[data-variant='filled']:not(.velocity-luxury *) {
-  color: #ffd86b;
+.bx-hscroll::-webkit-scrollbar {
+  display: none;
 }

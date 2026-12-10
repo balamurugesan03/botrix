@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Velocity X — Smarter Trading, Safer Wealth Creation</title>
-<meta name="description" content="Velocity X is a multi-diversified investment platform combining safe algorithmic trading, Forex market expertise, traditional business ventures, and a proprietary AI trading bot — all in one transparent dashboard.">
+<title>Botrix — Smarter Trading, Safer Wealth Creation</title>
+<meta name="description" content="Botrix is a multi-diversified investment platform combining safe algorithmic trading, Forex market expertise, traditional business ventures, and a proprietary AI trading bot — all in one transparent dashboard.">
 
-<link rel="icon" type="image/png" href="img/logo-icon.png">
-<link rel="apple-touch-icon" href="img/logo-icon.png">
+<link rel="icon" type="image/svg+xml" href="img/botrix-coin.svg">
+<meta name="theme-color" content="#050816">
+<link rel="apple-touch-icon" href="img/botrix-coin.svg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,12 +18,12 @@
 </head>
 <body>
 
-<div class="loader" id="loader"><img class="loader-mark shimmer-text" src="img/logo-mark.png" alt="Velocity X"></div>
+<div class="loader" id="loader"><div class="loader-mark"><span class="logo3d" style="--size:120px" aria-hidden="true"><span class="logo3d-spin"><img class="logo3d-face logo3d-front" src="img/botrix-coin.svg" alt=""><img class="logo3d-face logo3d-back" src="img/botrix-coin.svg" alt=""><span class="coin3d-edge logo3d-edge" data-radius="57.1" data-thickness="13" data-slices="36"></span></span></span></div><span class="loader-word">BOTRIX</span></div>
 
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
 <div class="noise-overlay" aria-hidden="true"></div>
-<canvas class="particles-canvas" id="particlesCanvas" aria-hidden="true"></canvas>
+<canvas class="universe-canvas" id="universe" aria-hidden="true"></canvas>
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
 <div class="bg-fx" aria-hidden="true">
@@ -36,9 +37,9 @@
   <div class="container nav-inner">
     <a href="#top" class="brand">
       <span class="brand-mark">
-        <img src="img/logo-mark.png" alt="Velocity X" width="98" height="56">
+        <span class="logo3d" style="--size:46px" aria-hidden="true"><span class="logo3d-spin"><img class="logo3d-face logo3d-front" src="img/botrix-coin.svg" alt=""><img class="logo3d-face logo3d-back" src="img/botrix-coin.svg" alt=""><span class="coin3d-edge logo3d-edge" data-radius="21.9" data-thickness="5" data-slices="36"></span></span></span>
       </span>
-      <span class="brand-word">Velocity X</span>
+      <span class="brand-word">Botrix</span>
     </a>
 
     <nav class="nav-links" id="navLinks">
@@ -82,7 +83,7 @@
 
         <p class="hero-sub reveal-hero">
           Master the art of self-trading and unlock financial freedom with our cutting-edge, proprietary
-          AI Trading Bot. Velocity X gives you one dashboard to trade with confidence, track your growth
+          AI Trading Bot. Botrix gives you one dashboard to trade with confidence, track your growth
           in real time, build passive income through referrals, and move funds securely — backed by
           KYC verification and full transaction transparency.
         </p>
@@ -104,53 +105,8 @@
         </div>
       </div>
 
-      <div class="hero-visual reveal-hero">
-        <div class="aura-ring" aria-hidden="true"></div>
-        <div class="orbit-ring" aria-hidden="true"></div>
-        <div class="light-beam light-beam-1" aria-hidden="true"></div>
-        <div class="light-beam light-beam-2" aria-hidden="true"></div>
-        <div class="coin coin-btc" aria-hidden="true">
-          <div class="coin3d">
-            <div class="coin3d-face coin3d-front">₿</div>
-            <div class="coin3d-face coin3d-back">₿</div>
-            <div class="coin3d-edge" data-radius="27" data-thickness="10" data-slices="20"></div>
-          </div>
-        </div>
-        <div class="coin coin-eth" aria-hidden="true">
-          <div class="coin3d">
-            <div class="coin3d-face coin3d-front">Ξ</div>
-            <div class="coin3d-face coin3d-back">Ξ</div>
-            <div class="coin3d-edge" data-radius="27" data-thickness="10" data-slices="20"></div>
-          </div>
-        </div>
-        <div class="coin coin-sol" aria-hidden="true">
-          <div class="coin3d">
-            <div class="coin3d-face coin3d-front">◎</div>
-            <div class="coin3d-face coin3d-back">◎</div>
-            <div class="coin3d-edge" data-radius="19" data-thickness="8" data-slices="16"></div>
-          </div>
-        </div>
-
-        <div class="cube cube-1" aria-hidden="true">
-          <div class="cube3d">
-            <div class="face face-front"></div>
-            <div class="face face-back"></div>
-            <div class="face face-right"></div>
-            <div class="face face-left"></div>
-            <div class="face face-top"></div>
-            <div class="face face-bottom"></div>
-          </div>
-        </div>
-        <div class="cube cube-2" aria-hidden="true">
-          <div class="cube3d">
-            <div class="face face-front"></div>
-            <div class="face face-back"></div>
-            <div class="face face-right"></div>
-            <div class="face face-left"></div>
-            <div class="face face-top"></div>
-            <div class="face face-bottom"></div>
-          </div>
-        </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="scroll-hint"><span class="scroll-hint-mouse"><span></span></span>Scroll to explore the Botrix universe</div>
       </div>
     </div>
   </section>
@@ -159,10 +115,10 @@
   <section class="section" id="about">
     <div class="container">
       <div class="section-head reveal">
-        <span class="eyebrow">Welcome to Velocity X</span>
+        <span class="eyebrow">Welcome to Botrix</span>
         <h2>Bridging the gap between your goals and secure wealth creation</h2>
         <p>
-          Velocity X is a multi-diversified platform specializing in high-yielding, low-risk investment
+          Botrix is a multi-diversified platform specializing in high-yielding, low-risk investment
           solutions. Through advanced algorithmic trading, robust Forex market operations, and solid
           traditional business ventures, we ensure a stable and safe ecosystem for your capital to grow.
         </p>
@@ -221,7 +177,7 @@
   <section class="section section-alt" id="features">
     <div class="container">
       <div class="section-head reveal">
-        <span class="eyebrow">Why Choose Velocity X?</span>
+        <span class="eyebrow">Why Choose Botrix?</span>
         <h2>Everything you need, nothing you don't</h2>
         <p>Built for traders who want clarity and control — every feature maps to a real part of your trading journey.</p>
       </div>
@@ -248,7 +204,7 @@
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M20 12a8 8 0 10-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <h3>A Trusted Partner</h3>
-          <p>Velocity X is built on integrity, expert analysis, and a commitment to protecting our investors' future.</p>
+          <p>Botrix is built on integrity, expert analysis, and a commitment to protecting our investors' future.</p>
         </div>
 
         <div class="feature-card reveal">
@@ -410,7 +366,7 @@
       <div class="faq-list reveal">
         <div class="faq-item">
           <button class="faq-q">
-            Is my investment safe with Velocity X?
+            Is my investment safe with Botrix?
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="faq-a"><p>All accounts require KYC verification, funds are tracked through an auditable wallet ledger, and every deposit, withdrawal, and ROI event is logged. As with any investment, funds are subject to market and platform risk — please invest only what you can afford.</p></div>
@@ -451,7 +407,7 @@
   <section class="cta-banner">
     <div class="container cta-inner reveal">
       <h2>Empowering you with smarter investments for a secure tomorrow.</h2>
-      <p>Join Velocity X today and experience a business platform where financial growth meets ultimate peace of mind.</p>
+      <p>Join Botrix today and experience a business platform where financial growth meets ultimate peace of mind.</p>
       <a href="#" class="btn btn-primary btn-lg" data-register-link>
         Create Free Account
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -466,7 +422,7 @@
         <span class="eyebrow">A Gentle Note</span>
         <h2>Learn, trade, and grow together</h2>
         <p>
-          Welcome to Velocity X! Our mission is to guide you through the exciting world of trading and help
+          Welcome to Botrix! Our mission is to guide you through the exciting world of trading and help
           you understand market opportunities. The insights, analysis, and educational content we share are
           designed to empower your financial journey and build your knowledge; they do not constitute
           official financial advice. As the market naturally moves and evolves, we encourage you to align
@@ -484,9 +440,9 @@
     <div class="footer-brand">
       <a href="#top" class="brand">
         <span class="brand-mark">
-          <img src="img/logo-mark.png" alt="Velocity X" width="98" height="56">
+          <span class="logo3d" style="--size:46px" aria-hidden="true"><span class="logo3d-spin"><img class="logo3d-face logo3d-front" src="img/botrix-coin.svg" alt=""><img class="logo3d-face logo3d-back" src="img/botrix-coin.svg" alt=""><span class="coin3d-edge logo3d-edge" data-radius="21.9" data-thickness="5" data-slices="36"></span></span></span>
         </span>
-        <span class="brand-word">Velocity X</span>
+        <span class="brand-word">Botrix</span>
       </a>
       <p>A secure, transparent, multi-diversified platform for safe trading, Forex, traditional business ventures, and AI-powered growth.</p>
       <div class="footer-social">
@@ -527,13 +483,17 @@
   </div>
 
   <div class="container footer-bottom">
-    <p>© <span id="year"></span> Velocity X. All rights reserved.</p>
+    <p>© <span id="year"></span> Botrix. All rights reserved.</p>
     <p class="disclaimer">Investing involves risk, including possible loss of principal. Past performance does not guarantee future results. This site is a product demonstration; verify all figures before use in production.</p>
   </div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="js/botrix-logo-data.js"></script>
+<script src="js/universe.js"></script>
 <script src="js/main.js"></script>
 
 </body>
